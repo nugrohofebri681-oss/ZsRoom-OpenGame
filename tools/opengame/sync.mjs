@@ -50,7 +50,12 @@ try {
   fs.writeFileSync(idFile, id);
 
   // ---- write build + design docs ----
-  const files = walk(dist).filter((f) => /\.(html|js|css|svg|json|webmanifest|txt)$/.test(f)).map((f) => ({ path: f, content: fs.readFileSync(path.join(dist, f), 'utf8') }));
+  // OpenGame accepts game text source only (html/js/css); icon + PWA manifest are dropped from the OpenGame copy.
+  const files = walk(dist).filter((f) => /\.(html|js|css)$/.test(f)).map((f) => {
+    let content = fs.readFileSync(path.join(dist, f), 'utf8');
+    if (f === 'index.html') content = content.replace(/<link rel="(?:icon|manifest)"[^>]*>\n?/g, '');
+    return { path: f, content };
+  });
   const design = path.join(root, 'tools/opengame/design');
   for (const f of fs.readdirSync(design)) files.push({ path: `design/${f}`, content: fs.readFileSync(path.join(design, f), 'utf8') });
   // Remove the starter scaffold entry so it cannot shadow the real game.
@@ -58,6 +63,7 @@ try {
   files.push({ path: 'style.css', content: '/* superseded by the ZsRoom Vite build */\n' });
   const w = await c.call('openmotion_game_write_files', { id, files });
   log('openmotion_game_write_files', !w.isError, `${files.length} files · ${textOf(w).slice(0, 300)}`);
+  if (w.isError) throw new Error('write_files failed — aborting so later steps do not test a stale build');
 
   const v = await c.call('openmotion_game_validate', { id });
   log('openmotion_game_validate', !v.isError, textOf(v));

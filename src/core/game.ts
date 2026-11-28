@@ -153,6 +153,8 @@ export class Game {
   // ------------------------------------------------------------------ lifecycle
   async boot() {
     this.ui.bootProgress(0.3);
+    // let the loading screen paint (and headless harnesses attach) before the heavy first build
+    await new Promise((r) => setTimeout(r, 300));
     await this.loadScene('bedroom', 'menu', true);
     this.ui.bootProgress(1);
     this.ui.bootDone();

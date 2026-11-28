@@ -10,6 +10,7 @@ import { Npc, type NpcDef } from '../npc/npc';
 import { Cat } from '../npc/cat';
 import type { AmbienceKind } from '../audio/audio';
 import type { Game } from '../core/game';
+import { setFoliageDetail } from '../assets/environment';
 import { periodOf, type Period } from '../world/time';
 
 // Scene framework. Each location subclasses GameScene and implements build().
@@ -58,6 +59,7 @@ export abstract class GameScene {
 
   init() {
     const pr = this.game.rc.preset;
+    setFoliageDetail(pr.density < 0.7 ? 1 : 2);
     this.rig = new LightRig(this.three, pr.shadowMap, this.interior ? 8 : 22);
     this.rig.interior = this.interior;
     if (this.interior) {
@@ -67,7 +69,8 @@ export abstract class GameScene {
       this.three.background = new THREE.Color(0x2b2326);
     }
     // Soft image-based fill so gloss, glass and metal (mirrors, kettles) read correctly.
-    this.three.environment = envMap(this.game.rc.renderer);
+    // (skipped on Low: PMREM generation is costly on weak GPUs; hemisphere fill covers it)
+    if (pr.density >= 0.7) this.three.environment = envMap(this.game.rc.renderer);
     this.rig.envBase = this.interior ? 0.32 : 0.22;
     this.three.add(this.root);
     this.build();

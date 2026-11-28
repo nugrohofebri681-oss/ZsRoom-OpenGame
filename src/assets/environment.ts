@@ -11,11 +11,14 @@ import { lampGlow } from './furniture';
 function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 
 const foliageCache = new Map<string, THREE.BufferGeometry>();
+let foliageDetail = 2;
+/** Low preset uses coarser canopies (80 vs 320 faces per clump). */
+export function setFoliageDetail(d: number) { foliageDetail = d; }
 function foliageGeo(r: number, seed: number) {
-  const key = `${r.toFixed(2)}:${seed % 6}`;
+  const key = `${r.toFixed(2)}:${seed % 6}:${foliageDetail}`;
   let g = foliageCache.get(key);
   if (g) return g;
-  g = new THREE.IcosahedronGeometry(r, 2);
+  g = new THREE.IcosahedronGeometry(r, foliageDetail);
   const p = g.attributes.position as THREE.BufferAttribute;
   const R = rng(seed % 6 + 3);
   const bumps = Array.from({ length: 7 }, () => new THREE.Vector3(R() - 0.5, R() - 0.3, R() - 0.5).normalize());
