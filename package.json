@@ -1,0 +1,23 @@
+{
+  "name": "zsroom-opengame",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A premium stylized 3D cozy life simulation and exploration game powered by OpenGame.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4174",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests/e2e.mjs",
+    "opengame:sync": "node tools/opengame/sync.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}
