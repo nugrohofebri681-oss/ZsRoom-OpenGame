@@ -79,10 +79,9 @@ try {
   current = 'desktop';
   const { page } = await openPage();
   await page.evaluate(() => localStorage.clear());
-  record(1, 'Main menu loads', await page.$('#menu') && await page.$('#btnNew'));
+  record(1, 'Main menu loads', await page.$('#menu') && await page.$('#start'));
   await shot(page, '01-menu');
 
-  await page.click('#btnNew');
   await page.click('#start');
   await waitScene(page, 'bedroom');
   let s = await st(page);
@@ -269,7 +268,8 @@ try {
   record(24, 'Graphics settings apply (low ↔ high)', !low.shadows && low.pr <= 1 && high.shadows && low.q === 'low' && high.q === 'high', JSON.stringify({ low, high }));
 
   const self = await page.evaluate(() => window.__omGame.runSelfTests());
-  record('ST', 'runSelfTests invariants', self.pass, JSON.stringify(self.results.filter((r) => !r.pass)));
+  const selfFails = Object.entries(self).filter(([, v]) => !v.pass);
+  record('ST', 'runSelfTests invariants', selfFails.length === 0, JSON.stringify(selfFails));
   const perf = await stats(page);
   fs.writeFileSync(path.join(OUT, 'perf.json'), JSON.stringify({ desktop: perf, memBefore: mem0, memAfter: mem1 }, null, 2));
   record('MEM', 'No GPU resource leak across 6 transitions', mem1.g <= mem0.g + 40 && mem1.t <= mem0.t + 4, `geometries ${mem0.g}→${mem1.g}, textures ${mem0.t}→${mem1.t}, heap ${(mem0.h / 1e6).toFixed(0)}→${(mem1.h / 1e6).toFixed(0)}MB`);
@@ -279,7 +279,6 @@ try {
   current = 'mobile';
   const m = await openPage({ viewport: { width: 844, height: 390 }, touch: true });
   await m.page.evaluate(() => localStorage.clear());
-  await m.page.tap('#btnNew');
   await m.page.tap('#start');
   await waitScene(m.page, 'bedroom');
   const joyBox = await m.page.$eval('#joy', (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, vis: cs.display !== 'none' }; });

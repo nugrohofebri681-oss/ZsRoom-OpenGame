@@ -1,0 +1,11 @@
+asset,type,priority,reuse_count,route,status,fallback_reason
+protagonist_zila,humanoid,P0-focal,1,procedural skinned mesh + authored clips,done,"No OpenGame media/3D provider configured (all providers require paid API key or sign-in; user forbade paid services)"
+protagonist_rafi,humanoid,P0-focal,1,procedural skinned mesh + authored clips,done,same
+npcs (11 looks),humanoid,P1-instanced,11,procedural skinned mesh (shared rig + clips),done,same
+cat (oyen/belang),quadruped,P0-focal,2,procedural skinned mesh + procedural gait,done,same
+furniture library,props,P1-instanced,40+,procedural Three.js (rounded/lathe/cushion geometry),done,same
+architecture (rooms/houses/store/warkop/meunasah),environment,P2,8,procedural Three.js + canvas detail textures,done,same
+vegetation (tree/palm/banana/bush/bougainvillea),environment,P1-instanced,30+,displaced icospheres + frond strips,done,same
+textures (wood/planks/fabric/knit/plaster/tile/terrazzo/asphalt/paving/grass/roof),texture,P2,many,runtime canvas generation,done,same
+bgm,audio,P1,1,generative WebAudio lo-fi (day/night progressions),done,same
+sfx + ambience,audio,P1,20,WebAudio synthesis,done,same

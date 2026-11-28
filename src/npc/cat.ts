@@ -37,7 +37,8 @@ export class Cat {
     // torso
     this.body.add(mesh(sphere(0.12, 16, 12), fur, 0, 0, 0, { sx: 0.82, sy: 0.78, sz: 1.55 }));
     this.body.add(mesh(sphere(0.09, 12, 10), acc, 0, -0.03, 0.08, { sx: 0.85, sy: 0.7, sz: 1.2 }));
-    if (colors.stripes) for (let i = 0; i < 4; i++) this.body.add(mesh(sphere(0.122, 12, 6), mat(new THREE.Color(colors.fur).multiplyScalar(0.7).getHex(), 'fabric'), 0, 0.012, -0.1 + i * 0.07, { sx: 0.83, sy: 0.79, sz: 0.12 }));
+    // tabby markings: soft darker saddle patches on the back only
+    if (colors.stripes) for (let i = 0; i < 3; i++) this.body.add(mesh(sphere(0.06, 10, 6), mat(new THREE.Color(colors.fur).multiplyScalar(0.72).getHex(), 'fabric'), 0, 0.075, -0.1 + i * 0.09, { sx: 1.1, sy: 0.35, sz: 0.55 }));
     // head
     this.head.position.set(0, 0.09, 0.19);
     this.body.add(this.head);

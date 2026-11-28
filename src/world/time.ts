@@ -28,7 +28,7 @@ export interface LightKey {
 // Tuned by eye against the art bible: warm mornings, golden sunsets,
 // blue-violet (never black) nights.
 const KEYS: LightKey[] = [
-  { h: 0, skyTop: 0x1c2442, skyHorizon: 0x3c4670, ground: 0x2a2a3a, sun: 0x8fa2d8, sunI: 0.35, hemiI: 0.55, fog: 0x2e3656, night: 1, exposure: 1.15 },
+  { h: 0, skyTop: 0x243058, skyHorizon: 0x46507c, ground: 0x34344a, sun: 0x9fb2e8, sunI: 0.42, hemiI: 0.5, fog: 0x2e3656, night: 1, exposure: 1.15 },
   { h: 5, skyTop: 0x2a3560, skyHorizon: 0x7b6f8f, ground: 0x3a3440, sun: 0xb7a6c9, sunI: 0.4, hemiI: 0.6, fog: 0x5d5a78, night: 0.85, exposure: 1.1 },
   { h: 6.3, skyTop: 0x7fa6cf, skyHorizon: 0xf2c6a0, ground: 0x7a6a58, sun: 0xffc792, sunI: 1.6, hemiI: 0.75, fog: 0xe6c6aa, night: 0.25, exposure: 1.0 },
   { h: 8.5, skyTop: 0x79aee0, skyHorizon: 0xd9e8ef, ground: 0x8a7a62, sun: 0xfff0d8, sunI: 2.5, hemiI: 0.85, fog: 0xd8e4e6, night: 0, exposure: 1.0 },
@@ -36,8 +36,8 @@ const KEYS: LightKey[] = [
   { h: 15.5, skyTop: 0x75a9da, skyHorizon: 0xeee2c8, ground: 0x8c7a60, sun: 0xffe2b0, sunI: 2.5, hemiI: 0.85, fog: 0xe7dcc6, night: 0, exposure: 1.0 },
   { h: 17.4, skyTop: 0x6d86b8, skyHorizon: 0xf6a76d, ground: 0x7d5e48, sun: 0xffa45c, sunI: 2.1, hemiI: 0.72, fog: 0xe9a87c, night: 0.2, exposure: 1.05 },
   { h: 18.3, skyTop: 0x4a4f86, skyHorizon: 0xd8796a, ground: 0x5a4448, sun: 0xff8a5c, sunI: 0.9, hemiI: 0.62, fog: 0xa86e72, night: 0.6, exposure: 1.1 },
-  { h: 19.5, skyTop: 0x242c58, skyHorizon: 0x55508a, ground: 0x34303e, sun: 0x9aa8e0, sunI: 0.4, hemiI: 0.58, fog: 0x3e4068, night: 0.95, exposure: 1.15 },
-  { h: 24, skyTop: 0x1c2442, skyHorizon: 0x3c4670, ground: 0x2a2a3a, sun: 0x8fa2d8, sunI: 0.35, hemiI: 0.55, fog: 0x2e3656, night: 1, exposure: 1.15 },
+  { h: 19.5, skyTop: 0x2a3462, skyHorizon: 0x5d5890, ground: 0x3a3646, sun: 0xa4b2ea, sunI: 0.42, hemiI: 0.52, fog: 0x3e4068, night: 0.95, exposure: 1.15 },
+  { h: 24, skyTop: 0x243058, skyHorizon: 0x46507c, ground: 0x34344a, sun: 0x9fb2e8, sunI: 0.42, hemiI: 0.5, fog: 0x2e3656, night: 1, exposure: 1.15 },
 ];
 
 const ca = new THREE.Color(), cb = new THREE.Color();

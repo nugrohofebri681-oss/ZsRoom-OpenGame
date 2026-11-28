@@ -25,7 +25,7 @@ export class StoreScene extends GameScene {
     const W = 12, D = 9;
     const { group: shell, cutaway } = room({
       w: W, d: D, h: 3.2,
-      floor: { color: 0xf1efe9, surface: 'tile', repeat: 8 },
+      floor: { color: 0xf1efe9, surface: 'tile', tile: 1.2 },
       wall: 0xf6f4ef, wainscot: P.teal, trim: P.orange,
       openings: [{ wall: 's', at: 0, width: 2.0, kind: 'door', height: 2.4 }],
       view: 'none',
@@ -152,7 +152,8 @@ export class StoreScene extends GameScene {
     this.col.box(1.6, 3.8, 0.55, 0.4);
     // ceiling light panels
     const panelM = F.lampGlow(0xf4fbff);
-    for (let x = -4; x <= 4; x += 2.6) for (const z of [-2.5, 0.5]) this.root.add(mesh(rbox(1.6, 0.05, 0.4, 0.01), panelM, x, 3.18, z, { shadow: false }));
+    // light troffers sit on the (cut-away) ceiling line: only the end ones near the back wall are shown
+    for (let x = -4; x <= 4; x += 2.6) this.root.add(mesh(rbox(1.4, 0.04, 0.3, 0.01), panelM, x, 3.16, -4.1, { shadow: false }));
     this.rig.practicals.push({ material: panelM, dayEmissive: 1.3, nightEmissive: 1.8 });
     if (g.rc.preset.practicalLights) for (const [x, z] of [[-2, -1], [2.5, 0.5]]) {
       const l = new THREE.PointLight(0xf4fbff, 0, 10, 1.4); l.position.set(x, 2.9, z); this.three.add(l);

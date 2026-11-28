@@ -53,12 +53,14 @@ button { font-family: var(--font); cursor: pointer; }
 #menu .edition { display: inline-block; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: rgba(255,247,239,.16); border: 1px solid rgba(255,247,239,.35); font-weight: 800; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 #menu .tagline { margin: 16px 0 28px; font-size: 17px; font-weight: 600; opacity: .92; max-width: 30ch; }
 #menu .stack { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-#menu .stack .btn { min-width: 220px; }
+#menu .stack > .btn { min-width: 240px; }
 #menu .foot { position: absolute; bottom: calc(16px + var(--safe-b)); left: max(32px, var(--safe-l)); color: rgba(255,247,239,.7); font-size: 12px; font-weight: 600; }
 #langToggle { position: absolute; top: calc(16px + var(--safe-t)); right: max(16px, var(--safe-r)); }
 
 /* character select */
-.chars { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 18px; }
+.chars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; max-width: 440px; }
+#menu .row2 { display: flex; gap: 10px; }
+#menu .char-card { background: rgba(255,250,243,.92); }
 .char-card { border: 2px solid var(--line); border-radius: 16px; padding: 14px; background: #fff; text-align: left; transition: border-color .15s, transform .15s; }
 .char-card[aria-pressed="true"] { border-color: var(--maroon); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(126,46,54,.15); }
 .char-card b { display: block; font-size: 18px; color: var(--maroon); }
@@ -147,7 +149,8 @@ body.touch #hint { bottom: auto; top: calc(116px + var(--safe-t)); }
   #menu { grid-template-columns: 1fr; padding: 20px max(20px, var(--safe-l)); background: linear-gradient(180deg, rgba(43,30,32,.25), rgba(43,30,32,.65)); align-items: end; }
   #menu .tagline { margin: 10px 0 16px; font-size: 15px; }
   #menu .stack { flex-direction: row; flex-wrap: wrap; }
-  #menu .stack .btn { min-width: 0; flex: 1 1 140px; }
+  #menu .stack > .btn { min-width: 0; flex: 1 1 140px; }
+  .chars { margin-bottom: 10px; } .char-card small { display: none; } .char-card { padding: 8px 12px; }
   #menu .foot { display: none; }
   .chip { font-size: 12px; padding: 7px 11px; }
   #quest { font-size: 12px; }

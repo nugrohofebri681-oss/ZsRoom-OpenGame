@@ -19,6 +19,20 @@ export function rbox(w: number, h: number, d: number, r = 0.02, seg = 3) {
   const rr = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
   return cached(`rb${r3(w)},${r3(h)},${r3(d)},${r3(rr)},${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, Math.max(0.001, rr)));
 }
+/** Box whose UVs are scaled to world size (texture repeats every `tile` metres) — floors, roads, paving. */
+export function slab(w: number, h: number, d: number, tile = 1) {
+  return cached(`sl${r3(w)},${r3(h)},${r3(d)},${r3(tile)}`, () => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    // face order: +x, -x, +y, -y, +z, -z (4 vertices each)
+    const dims: [number, number][] = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+    for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) {
+      const k = f * 4 + i;
+      uv.setXY(k, uv.getX(k) * dims[f][0] / tile, uv.getY(k) * dims[f][1] / tile);
+    }
+    return g;
+  });
+}
 export function box(w: number, h: number, d: number) {
   return cached(`b${r3(w)},${r3(h)},${r3(d)}`, () => new THREE.BoxGeometry(w, h, d));
 }

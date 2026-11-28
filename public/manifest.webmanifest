@@ -1,0 +1,1 @@
+{ "name": "ZsRoom — OpenGame Edition", "short_name": "ZsRoom", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#2b2430", "theme_color": "#7e2e36", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

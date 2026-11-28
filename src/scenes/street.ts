@@ -3,7 +3,7 @@ import { GameScene } from './base';
 import { house, fenceLine, pillar, slidingGate, signBoard, hipRoof, windowGlowMat, facadeWindow, doorLeaf } from '../assets/architecture';
 import * as E from '../assets/environment';
 import * as F from '../assets/furniture';
-import { group, mesh, rbox, plane, cyl, blob, box as _b } from '../rendering/geo';
+import { group, mesh, rbox, plane, cyl, blob, slab, box as _b } from '../rendering/geo';
 import { mat, glow } from '../rendering/materials';
 import { P } from '../rendering/palette';
 import { NPC_LOOKS } from '../characters/presets';
@@ -22,7 +22,7 @@ export class StreetScene extends GameScene {
   interior = false;
   ambience = 'outdoor' as const;
   surface = 'outdoor';
-  framing: Framing = { distance: 13, minDist: 7, maxDist: 20, pitch: 0.88, yaw: 0, fov: 42, lookHeight: 0.8 };
+  framing: Framing = { distance: 14, minDist: 7, maxDist: 20, pitch: 0.7, yaw: 0, fov: 42, lookHeight: 1.0 };
   private occluders: { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; center: THREE.Vector3; r: number; a: number }[] = [];
   private southSide = false;
 
@@ -37,7 +37,7 @@ export class StreetScene extends GameScene {
     // ---------------- ground ----------------
     const ground = mesh(plane(160, 120), mat(P.grass, 'grass', { repeat: 40 }), 0, -0.02, 0, { rx: -Math.PI / 2, shadow: false });
     this.root.add(ground);
-    this.root.add(mesh(rbox(84, 0.05, ROAD_HALF * 2, 0.01, 1), mat(P.asphalt, 'asphalt', { repeat: 20 }), 0, 0.0, 0, { shadow: false }));
+    this.root.add(mesh(slab(84, 0.05, ROAD_HALF * 2, 4), mat(P.asphalt, 'asphalt'), 0, 0.0, 0, { shadow: false }));
     // road markings
     const lineM = mat(P.offWhite, 'matte', { roughness: 0.6 });
     for (let x = -40; x < 40; x += 4) this.root.add(mesh(plane(2, 0.14), lineM, x + 1, 0.03, 0, { rx: -Math.PI / 2, shadow: false }));
@@ -46,14 +46,14 @@ export class StreetScene extends GameScene {
     for (const sz of [-1, 1]) {
       const gz = sz * (ROAD_HALF + 0.3);
       const gt = E.gutterSlab(84); gt.position.set(0, 0, gz); this.root.add(gt);
-      this.root.add(mesh(rbox(84, 0.12, 1.4, 0.02, 1), mat(P.paving, 'paving', { repeat: 30 }), 0, 0.06, sz * (ROAD_HALF + 1.3), { shadow: false }));
+      this.root.add(mesh(slab(84, 0.12, 1.4, 2), mat(P.paving, 'paving'), 0, 0.06, sz * (ROAD_HALF + 1.3), { shadow: false }));
       for (let x = -42; x < 42; x += 1) this.root.add(mesh(rbox(1, 0.16, 0.12, 0.02, 1), mat(x % 2 === 0 ? P.white : P.charcoal, 'matte'), x + 0.5, 0.08, sz * (ROAD_HALF + 0.62)));
     }
 
     // ---------------- Zila's house lot (north, x∈[-15,-1]) ----------------
     const hx = -8, hz = -12.5;
-    const yardM = mat(P.paving, 'paving', { repeat: 6 });
-    this.root.add(mesh(rbox(5.2, 0.06, 7.4, 0.01, 1), yardM, -5.6, 0.03, -8.6, { shadow: false })); // carport/driveway
+    const yardM = mat(P.paving, 'paving');
+    this.root.add(mesh(slab(5.2, 0.06, 7.4, 2), yardM, -5.6, 0.03, -8.6, { shadow: false })); // carport/driveway
     const home = house({ w: 8, d: 7, wall: 0xf3e4cc, accent: P.sage, roof: P.roofClay, door: P.teak, doorX: 1.4, windows: [-2.2], nightGlow: winGlow, sideWindows: true, plinth: 0.3 });
     home.position.set(hx, 0, hz); this.root.add(home);
     this.registerOccluder(home.userData.roof as THREE.Object3D, new THREE.Vector3(hx, 4, hz + 1), 6);
@@ -125,8 +125,8 @@ export class StreetScene extends GameScene {
       // A few real lights (only the most visible ones) — cheap on mobile.
       for (const p of [lamps[1], lamps[2], lamps[3]]) {
         if (!p) continue;
-        const l = new THREE.PointLight(0xffc98a, 0, 16, 1.4); l.position.copy(p); this.three.add(l);
-        this.rig.practicals.push({ light: l, dayIntensity: 0, nightIntensity: 30 });
+        const l = new THREE.PointLight(0xffc98a, 0, 18, 1.1); l.position.copy(p); this.three.add(l);
+        this.rig.practicals.push({ light: l, dayIntensity: 0, nightIntensity: 55 });
       }
     }
     // benches, bins, parked scooters
@@ -235,11 +235,16 @@ export class StreetScene extends GameScene {
     const cam = this.game.camera.cam.position, p = this.game.player.pos.clone().setY(1);
     const seg = new THREE.Vector3().subVectors(cam, p);
     const len = seg.length(); seg.normalize();
+    const camObj = this.game.camera.cam;
+    const ndc = new THREE.Vector3();
     for (const o of this.occluders) {
       const v = new THREE.Vector3().subVectors(o.center, p);
       const tt = THREE.MathUtils.clamp(v.dot(seg), 0, len);
       const d = v.sub(seg.clone().multiplyScalar(tt)).length();
-      const target = d < o.r ? 0.22 : 1;
+      // also fade tall things looming in the lower foreground (between camera and player depth)
+      ndc.copy(o.center).project(camObj);
+      const foreground = ndc.z < 1 && ndc.y < -0.25 && Math.abs(ndc.x) < 1.3 && o.center.distanceTo(cam) < len;
+      const target = d < o.r || foreground ? 0.22 : 1;
       o.a += (target - o.a) * (1 - Math.exp(-dt * 6));
       for (const m of o.mats) { m.opacity = o.a; m.depthWrite = o.a > 0.95; }
     }
@@ -272,7 +277,7 @@ export class StreetScene extends GameScene {
     const w = 12, d = 7.5, H = 4.2;
     const gp = group(x, 0, z, Math.PI); // front faces -Z (toward the road)
     // parking apron
-    this.root.add(mesh(rbox(16, 0.08, 6.2, 0.01, 1), mat(P.concrete, 'paving', { repeat: 6 }), x, 0.04, 7.8, { shadow: false }));
+    this.root.add(mesh(slab(16, 0.08, 6.2, 2.4), mat(P.concrete, 'paving'), x, 0.04, 7.8, { shadow: false }));
     for (let i = 0; i < 5; i++) this.root.add(mesh(plane(0.1, 2.8), mat(P.white, 'matte'), x - 6 + i * 2.6, 0.09, 8.2, { rx: -Math.PI / 2, shadow: false }));
     gp.add(mesh(rbox(w, 0.25, d, 0.03), mat(P.concrete, 'tile'), 0, 0.125, 0));
     gp.add(mesh(rbox(w, H, d, 0.05, 2), mat(0xf4f1ea, 'plaster', { repeat: 3 }), 0, H / 2 + 0.2, -0.2));
@@ -308,7 +313,7 @@ export class StreetScene extends GameScene {
   private buildWarkop(x: number, z: number) {
     const w = 10, d = 6.5, H = 3.4;
     const gp = group(x, 0, z, Math.PI);
-    gp.add(mesh(rbox(w + 2, 0.05, d + 3, 0.01), mat(P.terracotta, 'tile', { repeat: 4 }), 0, 0.025, 1.0, { shadow: false }));
+    gp.add(mesh(slab(w + 2, 0.05, d + 3, 1.2), mat(P.terracotta, 'tile'), 0, 0.025, 1.0, { shadow: false }));
     // back & side walls, open front
     const wm = mat(0xe8d6b8, 'plaster', { repeat: 3 });
     gp.add(mesh(rbox(w, H, 0.25, 0.03), wm, 0, H / 2, -d / 2));
@@ -331,7 +336,7 @@ export class StreetScene extends GameScene {
     for (let i = 0; i < 16; i++) gp.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), bulb, -5 + i * 0.66, H - 0.1 - Math.sin((i % 8) / 7 * Math.PI) * 0.2, d / 2 + 2.3, { shadow: false }));
     this.rig.practicals.push({ material: bulb, dayEmissive: 0.3, nightEmissive: 2.4 });
     this.root.add(gp);
-    this.registerOccluder(aw, new THREE.Vector3(x, 3.5, z - 1.5), 5.5);
+    this.registerOccluder(aw, new THREE.Vector3(x, 3.5, z - 1.5), 7.5);
     this.col.box(x, z + d / 2, w + 0.3, 0.4);
     for (const sx of [-1, 1]) this.col.box(x + sx * w / 2, z, 0.4, d);
     this.col.box(x + 1.5 * -1, z + d / 2 - 0.8, 4, 0.8);

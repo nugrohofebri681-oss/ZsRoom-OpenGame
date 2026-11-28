@@ -13,8 +13,9 @@ export function installTestHooks(game: Game) {
         phase: api.phase,
         scene: game.scene?.id,
         player: p ? { x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +game.player.yaw.toFixed(3), seated: !!game.player.seat, anim: game.playerChar.anim } : null,
-        // OpenGame playtest reads players[].x/y for net movement
-        players: p ? [{ x: p.x, y: p.z }] : [],
+        // OpenGame playtest contract: selfId + players keyed by id with world x/z
+        selfId: 'player',
+        players: p ? { player: { x: p.x, z: p.z, connected: true } } : {},
         minutes: Math.round(game.state.minutes), money: game.state.money,
         inventory: { ...game.state.inventory }, flags: { ...game.state.flags },
         focused: game.focusedId, outfit: game.state.outfit, lightsOn: { ...game.state.lightsOn },
@@ -55,7 +56,8 @@ export function installTestHooks(game: Game) {
       r.push({ name: 'npcs finite', pass: game.scene.npcs.every((n) => Number.isFinite(n.pos.x) && Number.isFinite(n.pos.z)) });
       r.push({ name: 'draw calls within budget', pass: game.stats.drawCalls <= 250, detail: String(game.stats.drawCalls) });
       r.push({ name: 'loading overlay hidden', pass: !document.getElementById('boot') });
-      return { pass: r.every((x) => x.pass), results: r };
+      // OpenGame normalises a name → { pass, detail } map into per-check assertions.
+      return Object.fromEntries(r.map((x) => [x.name, { pass: x.pass, detail: x.detail }]));
     },
   };
   (window as unknown as { __omGame: typeof api; __game: Game }).__omGame = api;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CollisionWorld } from '../gameplay/collision';
 import type { Framing } from '../gameplay/camera';
 import type { Seat } from '../gameplay/player';
@@ -65,6 +66,9 @@ export abstract class GameScene {
       this.three.fog = null;
       this.three.background = new THREE.Color(0x2b2326);
     }
+    // Soft image-based fill so gloss, glass and metal (mirrors, kettles) read correctly.
+    this.three.environment = envMap(this.game.rc.renderer);
+    this.rig.envBase = this.interior ? 0.32 : 0.22;
     this.three.add(this.root);
     this.build();
     batchStatic(this.root);
@@ -158,4 +162,15 @@ export abstract class GameScene {
     geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((t) => t.dispose());
     this.three.clear();
   }
+}
+
+let envTex: THREE.Texture | null = null;
+function envMap(r: THREE.WebGLRenderer) {
+  if (!envTex) {
+    const pm = new THREE.PMREMGenerator(r);
+    envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    envTex.userData.shared = true;
+    pm.dispose();
+  }
+  return envTex;
 }

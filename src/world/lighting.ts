@@ -46,6 +46,7 @@ export class LightRig {
   /** interior scenes dim the sun and use it as window light */
   interior = false;
   sunScale = 1;
+  envBase = 0.25;
   current!: LightKey;
   private fog: THREE.Fog;
 
@@ -105,11 +106,13 @@ export class LightRig {
       this.sun.target.position.z = Math.round(focus.z / texel) * texel;
       this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 40);
     }
-    this.hemi.color.setHex(k.skyTop).lerp(new THREE.Color(0xffffff), 0.45);
+    this.hemi.color.setHex(k.skyTop).lerp(new THREE.Color(0xffffff), 0.45 - 0.3 * k.night);
     this.hemi.groundColor.setHex(k.ground);
     this.hemi.intensity = k.hemiI * (this.interior ? 1.05 : 1);
     this.fog.color.setHex(k.fog);
     renderer.toneMappingExposure = k.exposure;
+    // image-based fill follows the daylight so nights stay night
+    this.scene.environmentIntensity = this.envBase * (1 - 0.8 * k.night);
 
     for (const p of this.practicals) {
       const on = p.on ? p.on() : true;

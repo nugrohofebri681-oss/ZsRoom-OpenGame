@@ -8,3 +8,4 @@ dist/
 test-results/
 playwright-report/
 tests/out/
+tools/opengame/.game-id

@@ -24,7 +24,7 @@ export class WarkopScene extends GameScene {
     const W = 10, D = 7;
     const { group: shell, cutaway } = room({
       w: W, d: D, h: 3.1,
-      floor: { color: 0xe9dccb, surface: 'terrazzo', repeat: 4 },
+      floor: { color: 0xe9dccb, surface: 'terrazzo', tile: 2.2 },
       wall: 0xeadbc0, wainscot: 0x8c5a3c, trim: P.teakDark,
       openings: [
         { wall: 's', at: 0, width: 3.2, kind: 'door', height: 2.6 },

@@ -58,38 +58,32 @@ export class UI {
         <h1 class="logo">Zs<span>Room</span></h1>
         <div class="edition">${t('title.edition')}</div>
         <p class="tagline">${t('menu.tagline')}</p>
+        <div class="chars" role="radiogroup" aria-label="${t('menu.choose')}">
+          <button class="char-card" data-g="f" role="radio" aria-pressed="true"><b>${t('menu.zila')}</b><small>${t('menu.zila.d')}</small><span class="sw"><i style="background:#d99a9a"></i><i style="background:#f3e6cf"></i><i style="background:#7e2e36"></i></span></button>
+          <button class="char-card" data-g="m" role="radio" aria-pressed="false"><b>${t('menu.rafi')}</b><small>${t('menu.rafi.d')}</small><span class="sw"><i style="background:#7e2e36"></i><i style="background:#3a3532"></i><i style="background:#f7f3ec"></i></span></button>
+        </div>
         <div class="stack" id="menuMain">
           ${o.hasSave ? `<button class="btn" id="btnContinue">${t('menu.continue')}</button>` : ''}
-          <button class="btn ${o.hasSave ? 'ghost' : ''}" id="btnNew">${t('menu.new')}</button>
-          <button class="btn ghost" id="btnSettings">${t('menu.settings')}</button>
-          <button class="btn ghost" id="btnAbout">${t('menu.credits')}</button>
+          <button class="btn ${o.hasSave ? 'ghost' : ''}" id="start">${t('menu.new')}</button>
+          <div class="row2"><button class="btn ghost small" id="btnSettings">${t('menu.settings')}</button>
+          <button class="btn ghost small" id="btnAbout">${t('menu.credits')}</button></div>
         </div>
       </div>
       <div></div>
       <button class="btn ghost small" id="langToggle">${t('set.lang')}: ${document.documentElement.lang === 'en' ? 'English' : 'Indonesia'}</button>
-      <div class="foot">v0.1 · vertical slice · ${t('menu.recovered') && o.recovered ? t('menu.recovered') : '© ZsRoom'}</div>`;
+      <div class="foot">v0.1 · vertical slice · ${o.recovered ? t('menu.recovered') : '© ZsRoom'}</div>`;
     this.root.append(m);
-    const sel = h('div', { class: 'modal hidden', id: 'charSel' });
-    sel.innerHTML = `<div class="panel"><h2>${t('menu.choose')}</h2>
-      <div class="chars">
-        <button class="char-card" data-g="f" aria-pressed="true"><b>${t('menu.zila')}</b><small>${t('menu.zila.d')}</small><span class="sw"><i style="background:#d99a9a"></i><i style="background:#f3e6cf"></i><i style="background:#7e2e36"></i></span></button>
-        <button class="char-card" data-g="m" aria-pressed="false"><b>${t('menu.rafi')}</b><small>${t('menu.rafi.d')}</small><span class="sw"><i style="background:#7e2e36"></i><i style="background:#3a3532"></i><i style="background:#f7f3ec"></i></span></button>
-      </div>
-      <div class="footer"><button class="btn ghost small" id="selBack">${t('menu.back')}</button><button class="btn" id="start">${t('menu.start')}</button></div></div>`;
-    this.root.append(sel);
-    sel.querySelectorAll('.char-card').forEach((b) => b.addEventListener('click', () => {
+    m.querySelectorAll('.char-card').forEach((b) => b.addEventListener('click', () => {
       gender = (b as HTMLElement).dataset.g as 'f' | 'm';
-      sel.querySelectorAll('.char-card').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      m.querySelectorAll('.char-card').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     }));
-    $('btnNew').onclick = () => sel.classList.remove('hidden');
-    $('selBack').onclick = () => sel.classList.add('hidden');
     $('start').onclick = () => o.onNew(gender);
     if (o.hasSave) $('btnContinue').onclick = o.onContinue;
     $('btnSettings').onclick = o.onSettings;
     $('langToggle').onclick = o.onLang;
     $('btnAbout').onclick = () => this.info(t('menu.credits'), t('menu.about'));
   }
-  hideMenu() { document.getElementById('menu')?.remove(); document.getElementById('charSel')?.remove(); }
+  hideMenu() { document.getElementById('menu')?.remove(); }
 
   info(title: string, body: string) {
     const m = h('div', { class: 'modal' });

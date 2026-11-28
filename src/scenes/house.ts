@@ -21,7 +21,7 @@ export class HouseScene extends GameScene {
     const W = 8.4, D = 6.2;
     const { group: shell, cutaway } = room({
       w: W, d: D, h: 2.9,
-      floor: { color: 0xeee4d6, surface: 'tile', repeat: 6 },
+      floor: { color: 0xeee4d6, surface: 'tile', tile: 1.3 },
       wall: 0xefe3cf, wainscot: 0xd9c7a8, trim: P.white,
       openings: [
         { wall: 'w', at: 1.6, width: 0.95, kind: 'door', leaf: 0xead8c4 },

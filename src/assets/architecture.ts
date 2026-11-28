@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { batchStatic, blob, cyl, group, mesh, plane, rbox, sphere, torus } from '../rendering/geo';
+import { batchStatic, blob, cyl, group, mesh, plane, rbox, slab, sphere, torus } from '../rendering/geo';
 import { mat, pictureMat } from '../rendering/materials';
 import { P } from '../rendering/palette';
 import { Tex } from '../rendering/textures';
@@ -15,7 +15,7 @@ export interface Opening { wall: WallSide; at: number; width: number; kind: 'doo
 
 export interface RoomOpts {
   w: number; d: number; h?: number;
-  floor: { color: number; surface: 'planks' | 'tile' | 'terrazzo' | 'wood'; repeat?: number };
+  floor: { color: number; surface: 'planks' | 'tile' | 'terrazzo' | 'wood'; tile?: number };
   wall: number; wainscot?: number; trim?: number;
   openings?: Opening[];
   view?: 'garden' | 'street' | 'none';
@@ -32,7 +32,7 @@ export function room(o: RoomOpts, col: CollisionWorld) {
   const H = o.h ?? 2.8, T = 0.14;
   const g = group();
   const cutaway: CutawayWall[] = [];
-  const fl = mesh(rbox(o.w + 0.02, 0.1, o.d + 0.02, 0.01, 1), mat(o.floor.color, o.floor.surface, { repeat: o.floor.repeat ?? Math.max(1, Math.round(o.w / 1.6)) }), 0, -0.05, 0, { shadow: false });
+  const fl = mesh(slab(o.w + 0.02, 0.1, o.d + 0.02, o.floor.tile ?? 1.5), mat(o.floor.color, o.floor.surface), 0, -0.05, 0, { shadow: false });
   g.add(fl);
   const wallM = mat(o.wall, 'plaster', { repeat: 2 });
   const wainM = o.wainscot !== undefined ? mat(o.wainscot, 'plaster', { repeat: 2 }) : null;

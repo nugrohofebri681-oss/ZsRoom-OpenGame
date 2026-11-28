@@ -24,7 +24,7 @@ export class BedroomScene extends GameScene {
     const W = 4.6, D = 4.0;
     const { group: shell, cutaway, windows } = room({
       w: W, d: D, h: 2.75,
-      floor: { color: P.oak, surface: 'planks', repeat: 3 },
+      floor: { color: P.oak, surface: 'planks', tile: 1.5 },
       wall: 0xf1e4d6, wainscot: 0xe7cfc4, trim: P.white,
       openings: [
         { wall: 'n', at: 0.9, width: 1.5, kind: 'window', sill: 0.86, height: 1.35 },
