@@ -108,7 +108,6 @@ export function blob(w: number, d: number, x = 0, z = 0, y = 0.012, opacity = 1)
   m.position.set(x, y, z);
   m.renderOrder = 1;
   m.castShadow = false; m.receiveShadow = false;
-  m.userData.noMerge = true;
   return m;
 }
 
@@ -130,7 +129,7 @@ export function batchStatic(root: THREE.Object3D) {
     if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh || (m as unknown as THREE.SkinnedMesh).isSkinnedMesh) return;
     if (Array.isArray(m.material) || isDynamic(m)) return;
     const mt = m.material as THREE.Material;
-    if (mt.transparent) return;
+    if (mt.transparent && !(mt as THREE.MeshBasicMaterial).map) return;
     let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     if (!g.attributes.uv) {
@@ -156,6 +155,7 @@ export function batchStatic(root: THREE.Object3D) {
     merged.computeBoundingSphere();
     const mm = new THREE.Mesh(merged, mt);
     mm.castShadow = b.cast; mm.receiveShadow = b.receive;
+    if (mt.transparent) mm.renderOrder = 1;
     out.add(mm);
   }
   root.add(out);

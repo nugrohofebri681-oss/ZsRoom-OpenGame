@@ -52,6 +52,7 @@ export class FollowCamera {
     this.distTarget = THREE.MathUtils.clamp(this.distTarget + delta, f.minDist, f.maxDist);
   }
   rotate(delta: number) { this.yawTarget += delta; }
+  setYaw(y: number) { this.yawTarget = y; }
 
   private clampTarget(p: THREE.Vector3) {
     const v = p.clone();

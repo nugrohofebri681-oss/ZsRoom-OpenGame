@@ -99,8 +99,8 @@ export function buildClips(): THREE.AnimationClip[] {
     };
   }));
 
-  clips.push(sampleClip('walk', 1.0, 24, (_t, ph) => walkPose(ph, { stride: 24, knee: 46, arm: 18, elbow: 14, bob: 0.028, lean: 3, twist: 5 })));
-  clips.push(sampleClip('run', 0.66, 30, (_t, ph) => walkPose(ph, { stride: 38, knee: 82, arm: 38, elbow: 70, bob: 0.05, lean: 12, twist: 9 })));
+  clips.push(sampleClip('walk', 1.0, 24, (_t, ph) => walkPose(ph, { stride: 28, knee: 46, arm: 18, elbow: 14, bob: 0.028, lean: 3, twist: 5 })));
+  clips.push(sampleClip('run', 0.62, 30, (_t, ph) => walkPose(ph, { stride: 40, knee: 82, arm: 38, elbow: 70, bob: 0.05, lean: 12, twist: 9 })));
 
   clips.push(sampleClip('turn', 0.6, 20, (_t, ph) => {
     const s = Math.sin(ph);
@@ -192,3 +192,10 @@ export function buildClips(): THREE.AnimationClip[] {
 
 let shared: THREE.AnimationClip[] | null = null;
 export function clips() { return (shared ??= buildClips()); }
+
+/** Ground speed (m/s) at timeScale 1 for a leg of given length: two steps per cycle. */
+export function clipGroundSpeed(clip: 'walk' | 'run', legLength: number) {
+  const stride = clip === 'walk' ? 28 : 40;
+  const dur = clip === 'walk' ? 1.0 : 0.62;
+  return (4 * legLength * Math.sin(stride * D)) / dur;
+}
