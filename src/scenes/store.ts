@@ -176,7 +176,7 @@ export class StoreScene extends GameScene {
     void cyl;
 
     // ---- NPCs ----
-    this.addNpc({ id: 'kakNisa', nameKey: 'npc.kakNisa', look: NPC_LOOKS.kakNisa, dialogue: 'kakNisa', schedule: { default: { kind: 'stand', at: [-4.7, 2.6], yaw: Math.PI / 2, anim: 'idle', altAnim: 'interact' } } });
+    this.addNpc({ id: 'kakNisa', nameKey: 'npc.kakNisa', look: NPC_LOOKS.kakNisa, dialogue: 'kakNisa', radius: 2.3, schedule: { default: { kind: 'stand', at: [-4.7, 2.6], yaw: Math.PI / 2, anim: 'idle', altAnim: 'interact' } } });
     this.addNpc({ id: 'customer1', nameKey: 'npc.customer1', look: NPC_LOOKS.customer1, dialogue: 'customer', schedule: {
       default: { kind: 'patrol', points: [[0.6, 2.0], [0.6, -3.1], [3.0, -3.1], [3.0, 2.0]], wait: [1.5, 4], speed: 0.9 },
     } });

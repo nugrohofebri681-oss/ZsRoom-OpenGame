@@ -78,7 +78,7 @@ export abstract class GameScene {
     const n = new Npc(def, this.col);
     this.npcs.push(n);
     this.interactables.push({
-      id: `npc:${def.id}`, pos: n.pos, radius: 1.6, priority: 2,
+      id: `npc:${def.id}`, pos: n.pos, radius: def.radius ?? 1.6, priority: 2,
       label: () => this.game.tr('act.talk', { name: this.game.tr(def.nameKey) }),
       enabled: () => n.visible,
       action: () => this.game.talkTo(n),
@@ -91,7 +91,7 @@ export abstract class GameScene {
     c.place(x, z, Math.random() * 6);
     this.cats.push(c);
     this.interactables.push({
-      id: `cat:${id}`, pos: c.pos, radius: 1.1, priority: 3,
+      id: `cat:${id}`, pos: c.pos, radius: 0.85, priority: 1,
       label: () => this.game.tr(labelKey),
       action: async () => {
         this.game.player.facePoint(c.pos);
@@ -139,14 +139,23 @@ export abstract class GameScene {
     if (this.cutaway.length) updateCutaway(this.cutaway, this.game.camera.cam, this.roomCenter, dt);
   }
 
+  /** Release every GPU resource owned by this scene. Shared (cached) geometry,
+   *  materials and textures carry userData.shared and are kept for reuse. */
   dispose() {
     this.rig.dispose();
     for (const n of this.npcs) n.char.dispose();
+    const geos = new Set<THREE.BufferGeometry>(), mats = new Set<THREE.Material>(), texs = new Set<THREE.Texture>();
     this.three.traverse((o) => {
       const m = o as THREE.Mesh;
-      // Only free merged (per-scene) geometry; cached primitives are shared.
-      if (m.isMesh && m.parent?.name === 'static-batch') m.geometry.dispose();
+      if (!m.isMesh) return;
+      if (!m.geometry.userData.shared) geos.add(m.geometry);
+      for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
+        if (mt.userData.shared) continue;
+        mats.add(mt);
+        for (const v of Object.values(mt)) if ((v as THREE.Texture)?.isTexture && !(v as THREE.Texture).userData.shared) texs.add(v as THREE.Texture);
+      }
     });
+    geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((t) => t.dispose());
     this.three.clear();
   }
 }

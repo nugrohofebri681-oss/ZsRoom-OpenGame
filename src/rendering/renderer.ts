@@ -69,7 +69,13 @@ export class RenderContext {
   }
 
   /** Adaptive pixel ratio: back off when sustained FPS drops below ~30. */
-  trackFrame(dt: number) {
+  private lastT = performance.now();
+  /** Measures real wall-clock frame time (not the clamped simulation dt). */
+  trackFrame(_dt: number) {
+    const now = performance.now();
+    const dt = (now - this.lastT) / 1000;
+    this.lastT = now;
+    if (dt > 1) return; // tab was hidden / paused
     this.fpsAcc += dt; this.fpsFrames++;
     if (this.fpsAcc >= 2) {
       this.fps = this.fpsFrames / this.fpsAcc;

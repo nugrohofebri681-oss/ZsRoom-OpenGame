@@ -142,10 +142,10 @@ export class WarkopScene extends GameScene {
     this.onUpdate((dt) => { for (const f of fans) f.rotation.y += dt * (g.settings.reducedMotion ? 0.8 : 4); });
 
     // ---- NPCs ----
-    this.addNpc({ id: 'bangJi', nameKey: 'npc.bangJi', look: NPC_LOOKS.bangJi, dialogue: 'bangJi', schedule: { default: { kind: 'stand', at: [2.6, -3.15], yaw: 0, anim: 'pour', altAnim: 'talk' } } });
+    this.addNpc({ id: 'bangJi', nameKey: 'npc.bangJi', look: NPC_LOOKS.bangJi, dialogue: 'bangJi', radius: 2.2, schedule: { default: { kind: 'stand', at: [2.6, -3.15], yaw: 0, anim: 'pour', altAnim: 'talk' } } });
     this.addNpc({ id: 'dimas', nameKey: 'npc.dimas', look: NPC_LOOKS.dimas, dialogue: 'dimas', schedule: {
       default: { kind: 'sit', at: [-0.9, 0.5], yaw: Math.PI, anim: 'sitDesk' },
-      morning: { kind: 'hidden' },
+      night: { kind: 'hidden' },
     } });
     this.addNpc({ id: 'student1w', nameKey: 'npc.student1', look: NPC_LOOKS.student1, dialogue: 'student1', schedule: { default: { kind: 'sit', at: [1.4, 0.1], yaw: 0, anim: 'sitDesk' }, night: { kind: 'hidden' } } });
     this.addNpc({ id: 'customer1w', nameKey: 'npc.customer1', look: NPC_LOOKS.customer1, dialogue: 'customer', schedule: { default: { kind: 'sit', at: [-3.4, 1.7], yaw: Math.PI, anim: 'sit' } } });

@@ -364,6 +364,8 @@ export class Character {
   dispose() {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.model);
+    for (const m of this.skinned) { m.geometry.dispose(); m.skeleton.dispose(); }
+    this.skinned = [];
     this.root.parent?.remove(this.root);
   }
 }
@@ -371,6 +373,6 @@ export class Character {
 const sphereCache = new Map<string, THREE.SphereGeometry>();
 function cachedSphere(key: string, r: number, ps: number, pl: number, ts: number, tl: number) {
   let g = sphereCache.get(key);
-  if (!g) { g = new THREE.SphereGeometry(r, 28, 18, ps, pl, ts, tl); sphereCache.set(key, g); }
+  if (!g) { g = new THREE.SphereGeometry(r, 28, 18, ps, pl, ts, tl); g.userData.shared = true; sphereCache.set(key, g); }
   return g;
 }

@@ -31,6 +31,7 @@ function foliageGeo(r: number, seed: number) {
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
+  g.userData.shared = true;
   foliageCache.set(key, g);
   return g;
 }
@@ -124,6 +125,7 @@ function frondGeo() {
   parts.push(rib.toNonIndexed());
   frondCache = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)), false)!;
   frondCache.computeVertexNormals();
+  frondCache.userData.shared = true;
   return frondCache;
 }
 

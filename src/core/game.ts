@@ -37,11 +37,15 @@ export class Game {
   private autosaveT = 0;
   private factories: Record<string, SceneFactory> = {};
   private menuOrbit = 0;
+  private arrivedAt = 0;
+  private heldBasis: { fwd: THREE.Vector3; right: THREE.Vector3 } | null = null;
   stats = { frames: 0, drawCalls: 0, triangles: 0, sceneLoads: 0, lastLoadMs: 0, errors: 0, heap: 0 };
 
   constructor(canvas: HTMLCanvasElement, factories: Record<string, SceneFactory>) {
     this.factories = factories;
     this.settings = loadSettings(detectQuality());
+    const qp = new URLSearchParams(location.search).get('quality');
+    if (qp === 'low' || qp === 'medium' || qp === 'high') this.settings.quality = qp;
     setLang(this.settings.lang);
     this.rc = new RenderContext(canvas, this.settings.quality);
     this.camera = new FollowCamera(innerWidth / innerHeight);
@@ -235,7 +239,7 @@ export class Game {
     const t0 = performance.now();
     const prevPhase = this.phase;
     this.phase = prevPhase === 'menu' || menu ? this.phase : 'transition';
-    if (this.scene) { this.scene.dispose(); }
+    if (this.scene) { if (this.playerChar) this.playerChar.root.parent?.remove(this.playerChar.root); this.scene.dispose(); }
     const f = this.factories[id] ?? this.factories.bedroom;
     const scene = f(this);
     this.scene = scene;
@@ -256,6 +260,7 @@ export class Game {
     this.ui.setLocation(t(this.locKeyFor(id)));
     audio.setAmbience(scene.ambience);
     this.focused = null;
+    this.arrivedAt = performance.now(); // avoid bouncing straight back through the portal you arrived at
     this.stats.sceneLoads++;
     this.stats.lastLoadMs = Math.round(performance.now() - t0);
     // prime: one update so the first frame is correct
@@ -320,7 +325,7 @@ export class Game {
   private onInteract() {
     if (this.phase !== 'playing') return;
     if (this.ui.advanceDialogue()) return;
-    if (this.busy || this.ui.modalOpen) return;
+    if (this.busy || this.ui.modalOpen || performance.now() - this.arrivedAt < 600) return;
     if (this.player.seat) { this.player.standUp(); return; }
     const f = this.focused;
     if (!f) return;
@@ -344,7 +349,11 @@ export class Game {
       this.state.minutes = (this.state.minutes + dt * MINUTES_PER_SECOND) % 1440;
       this.state.playSeconds += dt;
       const inp = this.input.poll();
-      this.player.update(dt, inp, this.camera.basis());
+      // Freeze the camera-relative basis while a direction is held so that
+      // automatic camera re-framing never reverses the player's movement.
+      const moving = Math.abs(inp.moveX) > 0.05 || Math.abs(inp.moveY) > 0.05;
+      if (!moving || !this.heldBasis) this.heldBasis = this.camera.basis();
+      this.player.update(dt, inp, this.heldBasis);
       if (this.input.orbitDelta && this.settings.cameraRotate) { this.camera.rotate(this.input.orbitDelta); }
       if (this.input.zoomDelta) this.camera.zoom(this.input.zoomDelta);
       this.updateFocus();

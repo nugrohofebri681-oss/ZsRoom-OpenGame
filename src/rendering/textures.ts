@@ -39,6 +39,7 @@ function make(key: string, size: number, painter: Painter, repeat = 1, srgb = tr
   tex.anisotropy = maxAniso;
   if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
+  tex.userData.shared = true;
   cache.set(k, tex);
   return tex;
 }
@@ -283,6 +284,7 @@ export const Tex = {
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = maxAniso;
+    tex.userData.shared = true;
     cache.set(key, tex);
     return tex;
   },

@@ -9,7 +9,7 @@ import { blobShadowMat } from './materials';
 const gcache = new Map<string, THREE.BufferGeometry>();
 function cached<T extends THREE.BufferGeometry>(key: string, make: () => T): T {
   let g = gcache.get(key);
-  if (!g) { g = make(); gcache.set(key, g); }
+  if (!g) { g = make(); g.userData.shared = true; gcache.set(key, g); }
   return g as T;
 }
 const r3 = (n: number) => Math.round(n * 1000) / 1000;

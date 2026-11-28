@@ -21,6 +21,7 @@ export interface NpcDef {
   /** behaviour per time period; falls back to `default` */
   schedule: Partial<Record<Period | 'default', Behaviour>>;
   dialogue: string; // dialogue id
+  /** interaction (talk) radius — larger for staff behind counters */
   radius?: number;
 }
 

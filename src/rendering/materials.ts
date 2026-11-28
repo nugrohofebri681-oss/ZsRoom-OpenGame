@@ -72,6 +72,7 @@ export function mat(color: number, surface: Surface = 'matte', o: MatOpts = {}):
   if (o.transparent) { m.transparent = true; m.opacity = o.opacity ?? 1; }
   if (o.side !== undefined) m.side = o.side;
   m.name = key;
+  m.userData.shared = true;
   cache.set(key, m);
   return m;
 }
@@ -88,12 +89,13 @@ export function pictureMat(tex: THREE.Texture, emissive = 0): THREE.MeshStandard
   if (hit) return hit as THREE.MeshStandardMaterial;
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
   if (emissive > 0) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = emissive; }
+  m.userData.shared = true;
   cache.set(key, m);
   return m;
 }
 
 let blobMat: THREE.MeshBasicMaterial | null = null;
 export function blobShadowMat() {
-  if (!blobMat) blobMat = new THREE.MeshBasicMaterial({ map: Tex.blobShadow(), transparent: true, depthWrite: false, opacity: 0.55 });
+  if (!blobMat) { blobMat = new THREE.MeshBasicMaterial({ map: Tex.blobShadow(), transparent: true, depthWrite: false, opacity: 0.55 }); blobMat.userData.shared = true; }
   return blobMat;
 }
